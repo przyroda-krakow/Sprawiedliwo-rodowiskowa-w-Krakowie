@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kto chroni krakowską przyrodę? – fotoreportaż</title>
+<meta name="description" content="Fotoreportaż z protestu pod siedzibą GDDKiA w Krakowie, 13 listopada 2026. Projekt „Media a ekologia”, UJ.">
+<style>
+  :root {
+    --akcent: var(--nn-8, #c07e7e);
+    --tlo: #121110;
+    --tekst: #ece8e4;
+    --szary: #a39e98;
+    --ciemny-szary: #6f6a65;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--tlo);
+    color: var(--tekst);
+    font-family: Georgia, "Times New Roman", serif;
+    line-height: 1.65;
+    overflow-x: hidden;
+  }
+  img { display: block; max-width: 100%; }
+
+  .label {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 0.75rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--akcent);
+  }
+
+  /* pasek postępu */
+  .progress {
+    position: fixed; top: 0; left: 0; z-index: 20;
+    height: 3px; width: 0;
+    background: var(--akcent);
+  }
+
+  /* ---------- otwarcie ---------- */
+  .hero { position: relative; height: 100vh; min-height: 520px; overflow: hidden; }
+  .hero img {
+    position: absolute; inset: -8% 0;
+    width: 100%; height: 116%;
+    object-fit: cover; object-position: 60% 35%;
+    will-change: transform;
+  }
+  .hero-text {
+    position: absolute; left: 0; right: 0; bottom: 0;
+    padding: 90px 22px 64px;
+    background: linear-gradient(transparent, rgba(0,0,0,0.92) 70%);
+  }
+  .hero-text > * { max-width: 820px; margin-left: auto; margin-right: auto; }
+  .hero h1 {
+    margin-top: 10px; margin-bottom: 14px;
+    font-size: clamp(2.2rem, 7vw, 4.4rem);
+    line-height: 1.02;
+    font-weight: normal;
+  }
+  .hero .meta { color: var(--szary); font-family: Arial, sans-serif; font-size: 0.95rem; margin: 0; }
+  .scroll-hint {
+    position: absolute; bottom: 16px; left: 50%;
+    transform: translateX(-50%);
+    font-family: Arial, sans-serif; font-size: 0.8rem; color: var(--szary);
+    animation: bob 1.8s ease-in-out infinite;
+  }
+  @keyframes bob { 50% { transform: translate(-50%, 6px); } }
+
+  /* ---------- tekst ---------- */
+  .tekst {
+    max-width: 680px;
+    margin: 100px auto;
+    padding: 0 22px;
+    font-size: 1.16rem;
+  }
+  .tekst p { margin: 0 0 1.1em; }
+  .tekst .lead::first-letter {
+    float: left;
+    font-size: 3.6em; line-height: 0.85;
+    padding: 6px 10px 0 0;
+    color: var(--akcent);
+  }
+  .tekst h2 {
+    font-weight: normal;
+    font-size: clamp(1.6rem, 4vw, 2.3rem);
+    line-height: 1.15;
+    margin: 8px 0 18px;
+  }
+  .uzupelnij {
+    background: rgba(192,126,126,0.18);
+    border-bottom: 1px dashed var(--akcent);
+    font-family: Arial, sans-serif; font-size: 0.9em;
+  }
+
+  /* ---------- zdjęcia ---------- */
+  figure { margin: 100px auto; max-width: 1120px; padding: 0 22px; }
+  figure.waski { max-width: 760px; }
+  figure img { width: 100%; height: auto; }
+  figcaption {
+    margin-top: 12px;
+    font-family: Arial, sans-serif; font-size: 0.88rem; color: var(--szary);
+    max-width: 680px;
+  }
+  figcaption .fot { color: var(--ciemny-szary); }
+
+  .para { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start; }
+  .para img { aspect-ratio: 3 / 4; object-fit: cover; }
+  .mozaika { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .mozaika img { aspect-ratio: 4 / 3; object-fit: cover; }
+  @media (max-width: 700px) {
+    .para { grid-template-columns: 1fr; }
+    .mozaika { grid-template-columns: 1fr 1fr; }
+  }
+
+  /* cytat */
+  blockquote {
+    max-width: 820px;
+    margin: 110px auto;
+    padding: 0 22px;
+    font-size: clamp(1.7rem, 4.6vw, 2.8rem);
+    line-height: 1.2;
+    text-align: center;
+  }
+  blockquote span { color: var(--akcent); }
+  blockquote footer {
+    margin-top: 16px;
+    font-family: Arial, sans-serif; font-size: 0.85rem; color: var(--szary);
+  }
+
+  /* efekt wjazdu */
+  .reveal { opacity: 0; transform: translateY(60px); transition: opacity 0.9s ease, transform 0.9s ease; }
+  .reveal.z-lewej { transform: translateX(-80px); }
+  .reveal.z-prawej { transform: translateX(80px); }
+  .reveal.visible { opacity: 1; transform: none; }
+
+  /* ---------- przyklejone zdjęcie + karty ---------- */
+  .scrolly { position: relative; margin: 100px 0; }
+  .scrolly-bg { position: sticky; top: 0; height: 100vh; overflow: hidden; }
+  .scrolly-bg img {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    object-fit: cover;
+    opacity: 0; transition: opacity 0.9s ease;
+  }
+  .scrolly-bg img.active { opacity: 1; }
+  .scrolly-steps { position: relative; margin-top: -100vh; }
+  .step { height: 100vh; display: flex; align-items: center; padding: 0 22px; }
+  .step:last-child { height: 110vh; }
+  .card {
+    max-width: 400px;
+    margin-left: max(0px, 6vw);
+    background: rgba(12,11,10,0.8);
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+    padding: 22px 26px;
+    border-left: 3px solid var(--akcent);
+    font-size: 1.05rem;
+  }
+  .card p { margin: 6px 0 0; }
+
+  /* ---------- galeria pozioma ---------- */
+  .galeria-wrap { margin: 100px 0; }
+  .galeria-wrap .head { max-width: 1120px; margin: 0 auto 16px; padding: 0 22px; }
+  .galeria {
+    display: flex; gap: 16px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding: 0 22px 16px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--akcent) transparent;
+  }
+  .galeria .item { flex: 0 0 min(80vw, 520px); scroll-snap-align: center; }
+  .galeria img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+  .galeria p { font-family: Arial, sans-serif; font-size: 0.85rem; color: var(--szary); margin: 10px 0 0; }
+
+  footer.stopka {
+    border-top: 1px solid #2a2725;
+    margin-top: 120px;
+    padding: 50px 22px 70px;
+    text-align: center;
+    color: var(--ciemny-szary);
+    font-family: Arial, sans-serif; font-size: 0.85rem;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .reveal { opacity: 1; transform: none; transition: none; }
+    .scroll-hint { animation: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="progress" id="progress"></div>
+
+<!-- ========== OTWARCIE ========== -->
+<header class="hero">
+  <img id="heroImg" src="zdjecia/foto-09.jpg"
+       alt="Protestujące z megafonem i kartonowymi transparentami przed ogrodzeniem siedziby GDDKiA">
+  <div class="hero-text">
+    <div class="label">Fotoreportaż · Sprawiedliwość środowiskowa w Krakowie</div>
+    <h1>Kto chroni krakowską przyrodę?</h1>
+    <p class="meta">Protest pod siedzibą GDDKiA, ul. Mogilska 25 · 13 listopada 2026</p>
+  </div>
+  <div class="scroll-hint">↓ przewiń</div>
+</header>
+
+<!-- ========== LEAD ========== -->
+<section class="tekst reveal">
+  <p class="lead">W czwartek, 13 listopada, pod krakowskim oddziałem Generalnej Dyrekcji Dróg Krajowych
+  i Autostrad zebrali się mieszkańcy miasta, aktywistki i aktywiści oraz młodzież z Młodzieżowego Strajku
+  Klimatycznego. Sami nazwali się „obywatelami zmęczonymi męczeniem przyrody”.</p>
+  <p>Na kartonowych transparentach wracały te same motywy: bobry, dolina Prądnika, mokradła.
+  <span class="uzupelnij">[DO UZUPEŁNIENIA: przeciwko czemu konkretnie protestowano i jakie były żądania organizatorów – 1–2 zdania.]</span></p>
+  <p>Pytanie z jednego z transparentów jest też pytaniem o sprawiedliwość środowiskową: kto ponosi koszty
+  rozwoju miasta i kto w ogóle ma głos, gdy zapadają decyzje o terenach zielonych?</p>
+</section>
+
+<figure class="waski reveal">
+  <img src="zdjecia/plakat.jpg" alt="Plakat zapowiadający protest: 13 listopada, 14:00, Mogilska 25, Kraków" loading="lazy">
+  <figcaption>Plakat zapowiadający protest: 13 listopada, godz. 14:00, ul. Mogilska 25.</figcaption>
+</figure>
+
+<!-- ========== MIEJSCE ========== -->
+<figure class="reveal">
+  <img src="zdjecia/foto-07.jpg" alt="Grupa protestujących przed budynkiem z logo GDDKiA" loading="lazy">
+  <figcaption>Protestujący przed siedzibą GDDKiA przy ul. Mogilskiej. <span class="fot">Fot. [autor/ka]</span></figcaption>
+</figure>
+
+<figure class="reveal z-lewej">
+  <img src="zdjecia/foto-15.jpg" alt="Tłum protestujących na chodniku przy ruchliwej ulicy" loading="lazy">
+  <figcaption>Zgromadzenie zajęło chodnik wzdłuż ulicy. <span class="fot">Fot. [autor/ka]</span></figcaption>
+</figure>
+
+<figure class="reveal z-prawej">
+  <div class="para">
+    <img src="zdjecia/foto-03.jpg" alt="Młoda kobieta z kartką: Młodzieżowy Strajk Klimatyczny Kraków" loading="lazy">
+    <img src="zdjecia/foto-02.jpg" alt="Megafon z naklejkami w dłoniach protestującej" loading="lazy">
+  </div>
+  <figcaption>W proteście wzięła udział m.in. krakowska grupa Młodzieżowego Strajku Klimatycznego. <span class="fot">Fot. [autor/ka]</span></figcaption>
+</figure>
+
+<!-- ========== GŁOSY Z TRANSPARENTÓW ========== -->
+<section class="tekst reveal">
+  <div class="label">Głosy z transparentów</div>
+  <h2>Przyroda nie przychodzi na konsultacje</h2>
+  <p>Bobry, ptaki czy rzeka nie złożą petycji ani nie wezmą udziału w spotkaniu z urzędnikami.
+  Protestujący próbowali więc mówić w ich imieniu – hasłami pisanymi ręcznie na kartonie.</p>
+</section>
+
+<section class="scrolly">
+  <div class="scrolly-bg" aria-hidden="true">
+    <img class="active" src="zdjecia/foto-11.jpg" alt="">
+    <img src="zdjecia/foto-14.jpg" alt="">
+    <img src="zdjecia/foto-13.jpg" alt="">
+  </div>
+  <div class="scrolly-steps">
+    <div class="step" data-img="0"><div class="card">
+      <div class="label">„Kiedyś bobrowisko…”</div>
+      <p>Transparenty przypominały, że w miejscach planowanych inwestycji żyją dzikie zwierzęta.</p>
+    </div></div>
+    <div class="step" data-img="1"><div class="card">
+      <div class="label">„To nasze bagno!”</div>
+      <p>Mokradła rzadko kojarzą się z czymś, co warto chronić. Dla protestujących są wspólnym dobrem miasta.</p>
+    </div></div>
+    <div class="step" data-img="2"><div class="card">
+      <div class="label">„The nature isn't dying. It's being killed”</div>
+      <p>Niektóre hasła wprost wskazywały odpowiedzialnych: przyroda nie znika sama, ktoś podejmuje decyzje.</p>
+    </div></div>
+  </div>
+</section>
+
+<figure class="reveal">
+  <img src="zdjecia/grupa.jpg" alt="Szereg protestujących z kartonowymi transparentami" loading="lazy">
+  <figcaption>„Kto chroni krakowską przyrodę?”, „Przyroda chroni nas”, „Dzik jest dziki, dzik jest zły na deweloperów” – hasła na transparentach. <span class="fot">Fot. [autor/ka]</span></figcaption>
+</figure>
+
+<!-- ========== RYTM ========== -->
+<blockquote class="reveal">
+  „Tu na razie <span>bobrowisko</span>, ale będzie blokowisko”
+  <footer>– napis na jednym z transparentów</footer>
+</blockquote>
+
+<figure class="reveal">
+  <div class="para">
+    <img src="zdjecia/foto-08.jpg" alt="Bębniarze, jedna osoba w zielonym kostiumie dinozaura" loading="lazy">
+    <img src="zdjecia/foto-06.jpg" alt="Kobieta w czerwonym płaszczu trzyma ulotki z rysunkiem" loading="lazy">
+  </div>
+  <figcaption>Bębny nadawały protestowi rytm, a uczestnicy rozdawali ulotki przechodniom. <span class="fot">Fot. [autor/ka]</span></figcaption>
+</figure>
+
+<!-- ========== DETALE ========== -->
+<section class="galeria-wrap reveal">
+  <div class="head"><div class="label">Detale · przesuń w bok →</div></div>
+  <div class="galeria">
+    <div class="item">
+      <img src="zdjecia/foto-12.jpg" alt="Transparent z rysunkiem bobra" loading="lazy">
+      <p>Bóbr – nieoficjalny bohater protestu.</p>
+    </div>
+    <div class="item">
+      <img src="zdjecia/foto-18.jpg" alt="Transparenty: Bronić bobra! oraz Żabki kumkają, że nam drzewa ścinają" loading="lazy">
+      <p>„Bronić bobra!” i „Żabki kumkają, że nam drzewa ścinają”.</p>
+    </div>
+    <div class="item">
+      <img src="zdjecia/foto-19.jpg" alt="Protestujący pod transparentem To nasze bagno" loading="lazy">
+      <p>„To nasze bagno!” ponad głowami zgromadzonych.</p>
+    </div>
+    <div class="item">
+      <img src="zdjecia/foto-05.jpg" alt="Telefon nagrywający protest" loading="lazy">
+      <p>Protest nagrywany na telefon – relacje trafiały od razu do mediów społecznościowych.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ========== MEDIA I POLICJA ========== -->
+<section class="tekst reveal">
+  <div class="label">Kto patrzy</div>
+  <h2>Kamery, mikrofony, policja</h2>
+  <p>Protest relacjonowały lokalne media. Przed wejściem do budynku stali policjanci.
+  <span class="uzupelnij">[DO UZUPEŁNIENIA: czy przedstawiciele GDDKiA wyszli do protestujących lub odnieśli się do protestu?]</span></p>
+</section>
+
+<figure class="reveal">
+  <img src="zdjecia/foto-17.jpg" alt="Operatorzy kamer i fotografowie na ulicy obok protestujących" loading="lazy">
+  <figcaption>Dziennikarze i operatorzy kamer na miejscu protestu. <span class="fot">Fot. [autor/ka]</span></figcaption>
+</figure>
+
+<figure class="reveal">
+  <div class="para">
+    <img src="zdjecia/foto-20.jpg" alt="Kobieta z rudymi włosami udziela wywiadu przed kamerą" loading="lazy">
+    <img src="zdjecia/foto-10.jpg" alt="Policjanci za ogrodzeniem budynku" loading="lazy">
+  </div>
+  <figcaption>Jedna z uczestniczek udziela wywiadu; za ogrodzeniem – policja. <span class="fot">Fot. [autor/ka]</span></figcaption>
+</figure>
+
+<figure class="reveal">
+  <div class="mozaika">
+    <img src="zdjecia/foto-01.jpg" alt="Mikrofon TVP3 Kraków" loading="lazy">
+    <img src="zdjecia/foto-04.jpg" alt="Protestujący z megafonem przy ogrodzeniu" loading="lazy">
+    <img src="zdjecia/foto-16.jpg" alt="Bębny oklejone naklejkami" loading="lazy">
+    <img src="zdjecia/foto-21.jpg" alt="Trzy osoby z transparentami przechodzą przez ulicę" loading="lazy">
+  </div>
+  <figcaption>Kadry z protestu. <span class="fot">Fot. [autor/ka]</span></figcaption>
+</figure>
+
+<!-- ========== ZAKOŃCZENIE ========== -->
+<section class="tekst reveal">
+  <p>Protest skończył się po kilku godzinach, ale pytanie z transparentów zostaje:
+  kto w Krakowie mówi w imieniu tych, którzy sami nie mogą zabrać głosu – zwierząt, rzek i terenów
+  zielonych, z których korzystają wszyscy mieszkańcy?</p>
+  <p class="uzupelnij">[DO SPRAWDZENIA: ile trwał protest – popraw „po kilku godzinach”, jeśli trzeba.]</p>
+</section>
+
+<footer class="stopka">
+  Projekt „Media a ekologia” · Instytut Dziennikarstwa, Mediów i Komunikacji Społecznej UJ · Grupa 3 · 2026
+</footer>
+
+<script>
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // wjazd elementów
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add("visible"); io.unobserve(e.target); }
+    });
+  }, { threshold: 0.12 });
+  document.querySelectorAll(".reveal").forEach(el => io.observe(el));
+
+  // przyklejone zdjęcie zmienia się razem z kartami
+  const bgs = document.querySelectorAll(".scrolly-bg img");
+  const stepIo = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        const i = Number(e.target.dataset.img);
+        bgs.forEach((b, j) => b.classList.toggle("active", i === j));
+      }
+    });
+  }, { rootMargin: "-45% 0px -45% 0px" });
+  document.querySelectorAll(".step").forEach(s => stepIo.observe(s));
+
+  // paralaksa otwarcia + pasek postępu
+  const hero = document.getElementById("heroImg");
+  const bar = document.getElementById("progress");
+  function onScroll() {
+    const y = window.scrollY;
+    if (!reduce && y < window.innerHeight) {
+      hero.style.transform = "translateY(" + (y * 0.3) + "px) scale(" + (1 + y * 0.0002) + ")";
+    }
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    bar.style.width = (max > 0 ? (y / max) * 100 : 0) + "%";
+  }
+  window.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+</script>
+</body>
+</html>
