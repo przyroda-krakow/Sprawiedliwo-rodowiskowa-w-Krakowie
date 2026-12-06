@@ -47,13 +47,13 @@
   .hero img {
     position: absolute; inset: -8% 0;
     width: 100%; height: 116%;
-    object-fit: cover; object-position: 50% 38%;
+    object-fit: cover; object-position: 8% 20%;
     will-change: transform;
   }
   .hero-text {
     position: absolute; left: 0; right: 0; bottom: 0;
     padding: 100px 22px 64px;
-    background: linear-gradient(transparent, rgba(0,0,0,0.92) 70%);
+    background: linear-gradient(transparent, rgba(0,0,0,0.68) 35%, rgba(0,0,0,0.93) 75%);
   }
   .hero-text > * { max-width: 820px; margin-left: auto; margin-right: auto; }
   .hero h1 {
@@ -183,7 +183,7 @@
     text-decoration: underline; text-underline-offset: 3px;
   }
   @media (max-width: 700px) {
-    .hero img { object-position: 30% 38%; }
+    .hero img { object-position: 22% 20%; }
     .scena { aspect-ratio: 4 / 5; }
     .scena .tlo { width: 100%; height: 62%; }
     .scena .napis { top: 16px; bottom: auto; left: 18px; }
@@ -226,24 +226,46 @@
   }
   .audio-box { display: flex; align-items: center; gap: 12px; }
   .audio button {
+    position: relative;
     flex: none;
-    width: 40px; height: 40px;
+    width: 52px; height: 52px;
     padding: 0;
     border-radius: 50%;
     border: 1.5px solid var(--akcent);
-    background: transparent;
+    background: radial-gradient(circle at 35% 30%, rgba(192,126,126,0.28), rgba(192,126,126,0.06) 70%);
     color: var(--akcent);
     cursor: pointer;
     display: grid; place-items: center;
+    transition: transform 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
   }
-  .audio button:hover { background: rgba(192,126,126,0.16); }
-  .audio button:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+  /* fale „sonaru” rozchodzące się od przycisku – zachęta do kliknięcia */
+  .audio button::before, .audio button::after {
+    content: ""; position: absolute; inset: -1.5px; border-radius: 50%;
+    border: 1px solid var(--akcent);
+    opacity: 0; pointer-events: none;
+    animation: sonar 3.4s ease-out infinite;
+  }
+  .audio button::after { animation-delay: 1.7s; }
+  @keyframes sonar {
+    0%   { transform: scale(1);   opacity: 0.6; }
+    100% { transform: scale(1.9); opacity: 0; }
+  }
+  .audio button:hover {
+    transform: scale(1.08);
+    background: rgba(192,126,126,0.22);
+    box-shadow: 0 0 22px rgba(192,126,126,0.35);
+  }
+  .audio button:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
   .audio button.gra {
     background: var(--akcent);
     color: #1a1312;
     border-color: var(--akcent);
+    box-shadow: 0 0 26px rgba(192,126,126,0.45);
   }
-  .audio button svg { width: 18px; height: 18px; display: block; }
+  .audio button.gra::before, .audio button.gra::after { animation: none; opacity: 0; }
+  .audio button svg { width: 20px; height: 20px; display: block; }
+  .audio button svg .play, .audio button svg rect { fill: currentColor; }
+  .audio button svg .play { transform: translateX(1px); }
   .audio button .fale { display: none; }
   .audio button.gra .play { display: none; }
   .audio button.gra .fale { display: block; }
@@ -265,7 +287,7 @@
     text-transform: uppercase;
     color: var(--szary);
   }
-  .audio .notka { margin: 10px 0 0 52px; font-family: Arial, sans-serif; font-size: 0.8rem; color: var(--ciemny-szary); }
+  .audio .notka { margin: 10px 0 0 64px; font-family: Arial, sans-serif; font-size: 0.8rem; color: var(--ciemny-szary); }
 
   /* efekt wjazdu */
   .reveal { opacity: 0; transform: translateY(60px); transition: opacity 0.9s ease, transform 0.9s ease; }
@@ -430,6 +452,116 @@
   }
   .cf-licznik { color: var(--akcent); margin-right: 8px; font-variant-numeric: tabular-nums; }
 
+
+  /* ---------- plakat na tle tłumu: tłum w ciemności, latarka pod kursorem ---------- */
+  .ekran { max-width: 1240px; margin: 100px auto; padding: 0 22px; }
+  .ekran-scena { position: relative; }
+  .plakat-wrap { position: relative; z-index: 3; width: 60%; margin: 0 auto; }
+  .plakat-wrap::before {               /* ciepła poświata za plakatem */
+    content: ""; position: absolute; inset: -12% -10%; z-index: -1;
+    background: radial-gradient(closest-side, rgba(240,190,90,0.22), transparent);
+    pointer-events: none;
+  }
+  .plakat-wrap img { display: block; width: 100%; }
+  /* --- dekoracje plakatu: znaczniki drukarskie i cienkie linie --- */
+  .plakat-wrap { --kreska: rgba(236,232,228,0.42); }
+  .rog { position: absolute; width: 26px; height: 26px; pointer-events: none; }
+  .rog.lg { left: -16px;  top: -16px;    border-left: 1px solid var(--kreska); border-top: 1px solid var(--kreska); }
+  .rog.pg { right: -16px; top: -16px;    border-right: 1px solid var(--kreska); border-top: 1px solid var(--kreska); }
+  .rog.ld { left: -16px;  bottom: -16px; border-left: 1px solid var(--kreska); border-bottom: 1px solid var(--kreska); }
+  .rog.pd { right: -16px; bottom: -16px; border-right: 1px solid var(--kreska); border-bottom: 1px solid var(--kreska); }
+  .rejestr {                         /* znak pasera nad plakatem */
+    position: absolute; left: 50%; top: -42px; width: 16px; height: 16px;
+    transform: translateX(-50%); pointer-events: none;
+    border: 1px solid var(--akcent); border-radius: 50%;
+  }
+  .rejestr::before, .rejestr::after { content: ""; position: absolute; background: var(--akcent); }
+  .rejestr::before { left: 50%; top: -7px; bottom: -7px; width: 1px; transform: translateX(-50%); }
+  .rejestr::after  { top: 50%; left: -7px; right: -7px; height: 1px; transform: translateY(-50%); }
+  .bok {                              /* linie wychodzące z boków plakatu */
+    position: absolute; top: 34%; width: min(13vw, 170px); height: 1px;
+    background: var(--kreska); pointer-events: none;
+  }
+  .bok.l { right: calc(100% + 34px); transform-origin: right; }
+  .bok.p { left: calc(100% + 34px);  transform-origin: left; }
+  .bok::after {                       /* kropka na końcu linii */
+    content: ""; position: absolute; top: -2px; width: 5px; height: 5px; border-radius: 50%;
+    background: var(--akcent);
+  }
+  .bok.l::after { left: -2px; }
+  .bok.p::after { right: -2px; }
+  .bok span {
+    position: absolute; bottom: 8px; white-space: nowrap;
+    font-family: Arial, sans-serif; font-size: 0.68rem; letter-spacing: 0.2em;
+    text-transform: uppercase; color: var(--szary);
+  }
+  .bok.l span { right: 0; }
+  .bok.p span { left: 0; }
+  .rog, .rejestr, .bok { opacity: 0; transition: opacity 0.8s ease 0.3s, transform 1s cubic-bezier(.2,.7,.2,1) 0.3s; }
+  .bok { transform: scaleX(0); }
+  .ekran.visible .rog, .ekran.visible .rejestr, .ekran.visible .bok { opacity: 1; }
+  .ekran.visible .bok { transform: scaleX(1); }
+  @media (max-width: 900px) { .bok { display: none; } }
+  @media (max-width: 700px) {
+    .rog { width: 16px; height: 16px; }
+    .rog.lg, .rog.ld { left: -9px; } .rog.pg, .rog.pd { right: -9px; }
+    .rog.lg, .rog.pg { top: -9px; } .rog.ld, .rog.pd { bottom: -9px; }
+    .rejestr { top: -30px; width: 12px; height: 12px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .rog, .rejestr, .bok { transition: none; opacity: 1; transform: none; }
+  }
+  .tlum-pas {
+    position: relative; z-index: 1;
+    display: flex; margin-top: -7%;
+    cursor: none; touch-action: pan-y;
+  }
+  .tlum-pas img {
+    display: block; width: 54%; flex: none;
+    -webkit-mask-image:
+      linear-gradient(to bottom, transparent 0%, #000 30%, #000 82%, transparent 100%),
+      linear-gradient(to right, transparent 0%, #000 12%, #000 88%, transparent 100%);
+    -webkit-mask-composite: source-in;
+            mask-image:
+      linear-gradient(to bottom, transparent 0%, #000 30%, #000 82%, transparent 100%),
+      linear-gradient(to right, transparent 0%, #000 12%, #000 88%, transparent 100%);
+            mask-composite: intersect;
+  }
+  .tlum-pas img + img { margin-left: -8%; }
+  .ciemnosc {                          /* ciemność z „dziurą” w miejscu kursora */
+    position: absolute; inset: 0; z-index: 2; pointer-events: none;
+    background: radial-gradient(circle var(--r, 0px) at var(--x, 50%) var(--y, 50%),
+      rgba(18,17,16,0) 0%, rgba(18,17,16,0) 55%, rgba(18,17,16,0.93) 100%);
+  }
+  .krag {                              /* świecący pierścień wokół latarki */
+    position: absolute; z-index: 2; pointer-events: none;
+    left: var(--x, 50%); top: var(--y, 50%);
+    width: calc(var(--r, 0px) * 2); height: calc(var(--r, 0px) * 2);
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    border: 1px solid rgba(192,126,126,0.55);
+    box-shadow: 0 0 24px rgba(192,126,126,0.35), inset 0 0 30px rgba(240,190,90,0.12);
+    opacity: var(--o, 0);
+  }
+  .ekran .wskazowka-latarka {
+    text-align: center; margin: 4px auto 0;
+    font-family: Arial, sans-serif; font-size: 0.8rem; letter-spacing: 0.14em;
+    text-transform: uppercase; color: var(--akcent);
+  }
+  .ekran .dotyk { display: none; }
+  @media (hover: none) {
+    .ekran .mysz { display: none; }
+    .ekran .dotyk { display: inline; }
+  }
+  .ekran figcaption { margin: 14px auto 0; text-align: center; max-width: 680px; }
+  @media (max-width: 700px) {
+    .ekran { padding: 0 6px; }
+    .plakat-wrap { width: 88%; }
+    .tlum-pas { flex-direction: column; margin-top: -8%; }
+    .tlum-pas img { width: 100%; }
+    .tlum-pas img + img { margin-left: 0; margin-top: -14%; }
+  }
+
   footer.stopka {
     border-top: 1px solid #2a2725;
     margin-top: 120px;
@@ -444,6 +576,7 @@
     .reveal { opacity: 1; transform: none; transition: none; }
     .scroll-hint { animation: none; }
     .audio button.gra .fale rect { animation: none; transform: none; }
+    .audio button::before, .audio button::after { animation: none; }
     .scena .karta { animation-duration: 0.01s !important; }
     .cf-item, .galeria .item { transition: none !important; }
   }
@@ -455,8 +588,8 @@
 
 <!-- ========== OTWARCIE ========== -->
 <header class="hero">
-  <img id="heroImg" src="zdjecia/grupa.jpg"
-       alt="Szereg protestujących z kartonowymi transparentami, m.in. „Kto chroni krakowską przyrodę?”">
+  <img id="heroImg" src="zdjecia/okladka-grupa.jpg"
+       alt="Uśmiechnięci protestujący z transparentami „Kto chroni krakowską przyrodę?”, „Przyroda chroni nas” i „Dzik jest dziki, dzik jest zły na deweloperów”">
   <div class="hero-text">
     <div class="label">Fotoreportaż · Sprawiedliwość środowiskowa w Krakowie</div>
     <h1>Kto chroni krakowską przyrodę?</h1>
@@ -472,22 +605,26 @@
   <p>Rodzi się zatem pytanie o sprawiedliwość środowiskową: kto ponosi koszty rozwoju miasta i kto w ogóle ma głos, gdy zapadają decyzje dotyczące terenów zielonych? Zachęcamy do głębszej refleksji i zainteresowania się tym tematem.</p> 
 </section>
 
-<figure class="waski reveal">
-  <img src="zdjecia/plakat.jpg" alt="Plakat zapowiadający protest: 13 listopada, 14:00, Mogilska 25, Kraków" loading="lazy">
-  <figcaption>Źródło: Facebook/@klimatUJ</figcaption>
-</figure>
-
-<!-- ========== 1–3: MIEJSCE ========== -->
-<section class="galeria-wrap reveal">
-  <div class="galeria srednia">
-    <div class="item">
-      <img src="zdjecia/01.jpg" alt="Grupa protestujących przed budynkiem RDOŚ przy ul. Mogilskiej 25" loading="lazy">
-      <p>Protestujący przed siedzibą RDOŚ przy ul. Mogilskiej 25. <span class="fot">Fot. Laura Ślusarczyk </span></p>
+<!-- plakat na tle tłumu: ludzi widać dopiero w świetle „latarki” -->
+<section class="ekran reveal">
+  <div class="ekran-scena">
+    <div class="plakat-wrap">
+      <img src="zdjecia/plakat.jpg" alt="Plakat: Protest obywateli zmęczonych męczeniem przyrody, 13 listopada 14:00, Mogilska 25, Kraków" loading="lazy">
+      <span class="rog lg" aria-hidden="true"></span><span class="rog pg" aria-hidden="true"></span>
+      <span class="rog ld" aria-hidden="true"></span><span class="rog pd" aria-hidden="true"></span>
+      <span class="rejestr" aria-hidden="true"></span>
+      <span class="bok l" aria-hidden="true"><span>13.11.2026 · 14:00</span></span>
+      <span class="bok p" aria-hidden="true"><span>ul. Mogilska 25</span></span>
     </div>
-    <div class="item">
-      <img src="zdjecia/02.jpg" alt="Grupa protestujących przed budynkiem RDOŚ przy ul. Mogilskiej 25 - zbliżenie" loading="lazy">
+    <div class="tlum-pas" id="tlumPas">
+      <img src="zdjecia/tlum-a.webp" alt="Grupa protestujących przed budynkiem RDOŚ przy ul. Mogilskiej 25" loading="lazy">
+      <img src="zdjecia/tlum-b.webp" alt="Protestujący z transparentami zebrani przy ul. Mogilskiej" loading="lazy">
+      <div class="ciemnosc"></div>
+      <div class="krag"></div>
     </div>
   </div>
+  <p class="wskazowka-latarka"><span class="mysz">Najedź kursorem, żeby zobaczyć protestujących</span><span class="dotyk">Dotknij, żeby zobaczyć protestujących</span></p>
+  <figcaption>Plakat – źródło: Facebook/@klimatUJ. Protestujący przed siedzibą RDOŚ przy ul. Mogilskiej 25. <span class="fot">Fot. Laura Ślusarczyk</span></figcaption>
 </section>
 
 <!-- ========== 3 + POSTULATY: maska i wyciągany karton ========== -->
@@ -768,6 +905,33 @@
   window.addEventListener("scroll", finalRysuj, { passive: true });
   window.addEventListener("resize", finalRysuj);
   finalRysuj();
+
+  // plakat: latarka odsłania tłum pod kursorem (płynnie, z „doganianiem”)
+  const pas = document.getElementById("tlumPas");
+  let lx = 0, ly = 0, cx = 0, cy = 0, rCel = 0, rTeraz = 0, lPetla = false;
+  const promien = () => Math.max(90, Math.min(190, pas.offsetWidth * 0.14));
+  function lKlatka() {
+    const k = reduce ? 1 : 0.18;
+    cx += (lx - cx) * k; cy += (ly - cy) * k; rTeraz += (rCel - rTeraz) * (reduce ? 1 : 0.14);
+    pas.style.setProperty("--x", cx + "px");
+    pas.style.setProperty("--y", cy + "px");
+    pas.style.setProperty("--r", rTeraz + "px");
+    pas.style.setProperty("--o", String(Math.min(1, rTeraz / 60)));
+    if (Math.abs(lx - cx) + Math.abs(ly - cy) + Math.abs(rCel - rTeraz) > 0.5) requestAnimationFrame(lKlatka);
+    else lPetla = false;
+  }
+  function lStart() { if (!lPetla) { lPetla = true; requestAnimationFrame(lKlatka); } }
+  function lUstaw(e, natychmiast) {
+    const r = pas.getBoundingClientRect();
+    lx = e.clientX - r.left; ly = e.clientY - r.top;
+    if (natychmiast && rTeraz < 1) { cx = lx; cy = ly; }
+    rCel = promien(); lStart();
+  }
+  pas.addEventListener("pointerenter", e => lUstaw(e, true));
+  pas.addEventListener("pointermove", e => lUstaw(e, false));
+  pas.addEventListener("pointerdown", e => lUstaw(e, true));
+  pas.addEventListener("pointerleave", e => { if (e.pointerType !== "touch") { rCel = 0; lStart(); } });
+  document.addEventListener("pointerdown", e => { if (!pas.contains(e.target)) { rCel = 0; lStart(); } });
 
   // galerie poziome: strzałki + podświetlenie zdjęcia na środku
   document.querySelectorAll(".galeria-wrap").forEach(wrap => {
